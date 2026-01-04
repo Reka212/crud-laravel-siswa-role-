@@ -1,12 +1,19 @@
 @extends('layouts.app')
+
 @section('content')
 <div class="container mt-4">
-      <h3 class="mb-4 fw-bold">Data Siswa</h3>
+    <h3 class="mb-4 fw-bold">Data Siswa</h3>
+
+    {{-- Top Bar --}}
     <div class="row mb-3 align-items-center">
         <div class="col-md-6">
-            <a href="{{ route('siswa.create') }}" class="btn btn-primary">
-                + Tambah Siswa
-            </a>
+            @auth
+                @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('siswa.create') }}" class="btn btn-primary">
+                        + Tambah Siswa
+                    </a>
+                @endif
+            @endauth
         </div>
 
         <div class="col-md-6">
@@ -40,9 +47,15 @@
                         <th>Nama</th>
                         <th>Alamat</th>
                         <th>No HP</th>
-                        <th width="160" class="text-center">Aksi</th>
+
+                        @auth
+                            @if(auth()->user()->role === 'admin')
+                                <th width="160" class="text-center">Aksi</th>
+                            @endif
+                        @endauth
                     </tr>
                 </thead>
+
                 <tbody>
                     @forelse ($siswa as $row)
                         <tr>
@@ -52,27 +65,33 @@
                             <td>{{ $row->nama }}</td>
                             <td>{{ $row->alamat }}</td>
                             <td>{{ $row->no_hp }}</td>
-                            <td class="text-center">
-                                <a href="{{ route('siswa.edit', $row->id) }}"
-                                   class="btn btn-warning btn-sm me-1">
-                                    Edit
-                                </a>
 
-                                <form action="{{ route('siswa.destroy', $row->id) }}"
-                                      method="POST"
-                                      class="d-inline"
-                                      onsubmit="return confirm('Yakin hapus data?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-danger btn-sm">
-                                        Delete
-                                    </button>
-                                </form>
-                            </td>
+                            @auth
+                                @if(auth()->user()->role === 'admin')
+                                    <td class="text-center">
+                                        <a href="{{ route('siswa.edit', $row->id) }}"
+                                           class="btn btn-warning btn-sm me-1">
+                                            Edit
+                                        </a>
+
+                                        <form action="{{ route('siswa.destroy', $row->id) }}"
+                                              method="POST"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Yakin hapus data?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-danger btn-sm">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                @endif
+                            @endauth
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center py-3">
+                            <td colspan="{{ auth()->user()->role === 'admin' ? 5 : 4 }}"
+                                class="text-center py-3">
                                 Data tidak ditemukan
                             </td>
                         </tr>
@@ -86,6 +105,5 @@
     <div class="d-flex justify-content-end mt-3">
         {{ $siswa->links() }}
     </div>
-
 </div>
 @endsection
